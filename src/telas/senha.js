@@ -14,11 +14,14 @@ export function telaTrocarSenha(raiz, { obrigatoria, aoConcluir, aoCancelar, aoS
         <p class="erro" id="erro-senha" hidden></p>
         <button class="btn grande" type="submit">Salvar senha</button>
         <button class="btn sec" type="button" id="voltar">${obrigatoria ? 'Sair' : 'Cancelar'}</button>
+        ${obrigatoria ? '' : '<button class="btn-link perigo" type="button" id="sair-conta">Sair da conta</button>'}
       </form>
     </div>`;
   const form = raiz.querySelector('#form-senha');
   const erro = raiz.querySelector('#erro-senha');
   raiz.querySelector('#voltar').onclick = obrigatoria ? aoSair : aoCancelar;
+  const sairConta = raiz.querySelector('#sair-conta');
+  if (sairConta) sairConta.onclick = aoSair;
   form.onsubmit = async (ev) => {
     ev.preventDefault();
     erro.hidden = true;

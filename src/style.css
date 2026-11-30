@@ -114,6 +114,7 @@ dialog form { display: grid; gap: 14px; }
 .abas button.ativa { background: #fff; color: var(--marca); }
 .usuario .btn-link { min-height: 44px; padding: 0 10px; }
 .usuario #sair { margin-left: 8px; border: 1px solid rgb(255 255 255 / 55%); border-radius: 8px; text-decoration: none; font-weight: 600; }
+body[data-visao="portaria"] .usuario #sair { display: none; }
 .usuario { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 13px; opacity: .95; }
 
 /* ---------- balança (PC) ---------- */

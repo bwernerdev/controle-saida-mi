@@ -128,7 +128,7 @@ function montar(perfil, visao) {
     ${abas}
     <div class="usuario"><span>${esc(perfil.nome)} · ${NOME_PAPEL[perfil.papel] || perfil.papel}</span>
       <button class="btn-link versao-topo" id="versao" hidden title="Verificar atualização"></button>
-      <button class="btn-link" id="trocar-senha">Trocar senha</button>
+      <button class="btn-link" id="trocar-senha">${visao === 'portaria' ? 'Conta' : 'Trocar senha'}</button>
       <button class="btn-link" id="sair">Sair</button></div>`;
   raiz.appendChild(topo);
   new ResizeObserver(() => document.documentElement.style.setProperty('--altura-topo', `${topo.offsetHeight}px`)).observe(topo);
