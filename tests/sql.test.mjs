@@ -56,6 +56,11 @@ test('reenvio offline com o mesmo id_cliente não cria registro duplicado', asyn
   assert.equal(n, 1);
 });
 
+test('lacre: zeros à esquerda são ignorados', async () => {
+  const [r] = await como(PORT, `select normalizar_lacre('00 12a') a, normalizar_lacre('000') b, normalizar_lacre('10') c`);
+  assert.deepEqual(r, { a: '12A', b: '0', c: '10' });
+});
+
 test('registrar_saida: confere lacre e papel, e o reenvio do mesmo porteiro é aceito', async () => {
   const id = await novaSaida('REG1234');
   await assert.rejects(como(BAL, `select registrar_saida(${id}, 'L77')`), /permissão/);

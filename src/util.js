@@ -15,9 +15,9 @@ export function formatarPlaca(placa) {
   return /^[A-Z]{3}[0-9]{4}$/.test(placa) ? `${placa.slice(0, 3)}-${placa.slice(3)}` : placa;
 }
 
-/** Lacre para comparar: maiúsculas, sem espaços. Mesma regra do SQL (normalizar_lacre). */
+/** Lacre para comparar: maiúsculas, sem espaços, sem zeros à esquerda. Mesma regra do SQL (normalizar_lacre). */
 export function normalizarLacre(texto) {
-  return String(texto || '').toUpperCase().replace(/\s+/g, '');
+  return String(texto || '').toUpperCase().replace(/\s+/g, '').replace(/^0+(?=.)/, '');
 }
 
 const fmtHora = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' });

@@ -69,10 +69,10 @@ returns text language sql stable security definer set search_path = public as $$
   select nome from public.perfis where id = auth.uid()
 $$;
 
--- Lacre para comparar: maiúsculas, sem espaços (mesma regra do app, util.js).
+-- Lacre para comparar: maiúsculas, sem espaços, sem zeros à esquerda (mesma regra do app, util.js).
 create or replace function public.normalizar_lacre(t text)
 returns text language sql immutable as $$
-  select upper(regexp_replace(coalesce(t, ''), '\s+', '', 'g'))
+  select regexp_replace(upper(regexp_replace(coalesce(t, ''), '\s+', '', 'g')), '^0+(?=.)', '')
 $$;
 
 -- Hora que veio do aparelho (operação feita sem rede), limitada ao intervalo aceitável:

@@ -117,9 +117,9 @@ function montar(perfil, visao) {
   topo.className = 'topo';
   const abas = perfil.papel === 'admin'
     ? `<nav class="abas">
-         <button data-v="balança" class="${visao === 'balança' ? 'ativa' : ''}">Balança</button>
-         <button data-v="portaria" class="${visao === 'portaria' ? 'ativa' : ''}">Portaria</button>
-         <button data-v="usuarios" class="${visao === 'usuarios' ? 'ativa' : ''}">Usuários</button>
+         <button data-v="balança" class="${visao === 'balança' ? 'ativa' : ''}" ${visao === 'balança' ? 'aria-current="page"' : ''}>Balança</button>
+         <button data-v="portaria" class="${visao === 'portaria' ? 'ativa' : ''}" ${visao === 'portaria' ? 'aria-current="page"' : ''}>Portaria</button>
+         <button data-v="usuarios" class="${visao === 'usuarios' ? 'ativa' : ''}" ${visao === 'usuarios' ? 'aria-current="page"' : ''}>Usuários</button>
        </nav>`
     : '';
   topo.innerHTML = `
@@ -131,6 +131,7 @@ function montar(perfil, visao) {
       <button class="btn-link" id="trocar-senha">Trocar senha</button>
       <button class="btn-link" id="sair">Sair</button></div>`;
   raiz.appendChild(topo);
+  new ResizeObserver(() => document.documentElement.style.setProperty('--altura-topo', `${topo.offsetHeight}px`)).observe(topo);
   topo.querySelector('#sair').onclick = sair;
   topo.querySelector('#trocar-senha').onclick = () => trocarSenha(perfil, false);
   // No APK: versão instalada; tocar confere na hora se há atualização.

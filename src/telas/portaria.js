@@ -116,7 +116,7 @@ export function telaPortaria(corpo) {
       dlg.close();
       aviso(r?._naFila
         ? `Sem internet: saída de ${formatarPlaca(atual.placa)} registrada aqui; será enviada quando a rede voltar.`
-        : `Saída de ${formatarPlaca(atual.placa)} registrada.`);
+        : `${formatarPlaca(atual.placa)} liberado. Saída registrada.`);
       $('#busca').value = '';
       carregar();
     } catch (e) {

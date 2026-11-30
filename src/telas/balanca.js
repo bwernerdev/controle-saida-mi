@@ -68,7 +68,7 @@ export function telaBalanca(corpo, perfil = {}) {
         <p class="erro" id="erro-canc" hidden></p>
         <div class="acoes">
           <button class="btn sec" value="nao" formnovalidate>Voltar</button>
-          <button class="btn perigo" value="sim">Cancelar saída</button>
+          <button class="btn perigo" value="sim">Cancelar este veículo</button>
         </div>
       </form>
     </dialog>
