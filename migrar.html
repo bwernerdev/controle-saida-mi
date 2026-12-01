@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enviando dados</title>
+<meta name="robots" content="noindex">
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 2rem 1rem; color: #1a1a1a; }
+  @media (prefers-color-scheme: dark) { body { background: #16181c; color: #e8e8e8; } }
+</style>
+</head>
+<body>
+<p id="msg">Enviando seus dados para o endereço novo…</p>
+<script>
+  // Só as chaves csmi-* (a origem github.io é dividida com outros projetos), por postMessage
+  // ao endereço novo; o targetOrigin impede outro site de receber. A sessão não vai.
+  var NOVO = "https://controladoria-cds.github.io";
+  var msg = document.getElementById("msg");
+  var local = {};
+  try {
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (k.indexOf("csmi-") === 0) local[k] = localStorage.getItem(k);
+    }
+  } catch (e) {}
+  if (!window.opener) {
+    msg.textContent = "Abra o Controle de Saída - MI no endereço novo e use “Trazer dados do endereço antigo”.";
+  } else {
+    window.opener.postMessage({ tipo: "controle-saida-mi:dados", local: local }, NOVO);
+    msg.textContent = "Enviado. Esta janela vai fechar.";
+    setTimeout(function () { window.close(); }, 800);
+  }
+</script>
+</body>
+</html>
