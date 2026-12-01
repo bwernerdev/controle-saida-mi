@@ -30,9 +30,9 @@ export function telaBalanca(corpo, perfil = {}) {
 
     <section class="painel">
       <div class="indicadores">
-        <div class="ind pendente"><span>Aguardando saída</span><b id="n-pend">–</b></div>
-        <div class="ind liberado"><span>Saíram hoje</span><b id="n-lib">–</b></div>
-        <div class="ind cancelado"><span>Cancelados hoje</span><b id="n-canc">–</b></div>
+        <button type="button" class="ind pendente" data-c="pendente" aria-pressed="true"><span>Aguardando saída</span><b id="n-pend">–</b></button>
+        <button type="button" class="ind liberado" data-c="liberado" aria-pressed="false"><span>Saíram hoje</span><b id="n-lib">–</b></button>
+        <button type="button" class="ind cancelado" data-c="cancelado" aria-pressed="false"><span>Cancelados hoje</span><b id="n-canc">–</b></button>
       </div>
 
       <div class="cartao lista">
@@ -41,9 +41,17 @@ export function telaBalanca(corpo, perfil = {}) {
             <button data-f="pendente" class="ativa">Aguardando saída</button>
             <button data-f="historico">Histórico</button>
           </nav>
+          <nav class="filtro" id="sub" hidden>
+            <button data-s="" class="ativa">Todos</button>
+            <button data-s="liberado">Saíram</button>
+            <button data-s="cancelado">Cancelados</button>
+          </nav>
           <div class="ferramentas">
             <input type="search" id="busca" placeholder="Buscar placa ou lacre" spellcheck="false">
-            <input type="date" id="dia" value="${hojeISO()}" hidden title="Dia do cadastro">
+            <span class="periodo" hidden>
+              <label>De <input type="date" id="de" value="${hojeISO()}" max="${hojeISO()}"></label>
+              <label>Até <input type="date" id="ate" value="${hojeISO()}" max="${hojeISO()}"></label>
+            </span>
             ${perfil.pode_apagar_historico
     ? '<button class="btn-link perigo" id="apagar-historico" type="button">Apagar histórico</button>' : ''}
           </div>
@@ -94,6 +102,7 @@ export function telaBalanca(corpo, perfil = {}) {
   const form = $('#form-nova');
   const erro = $('#erro-nova');
   let filtro = 'pendente';
+  let statusH = '';
   let registros = [];
 
   // Placa: só letras/números, maiúsculas, enquanto digita.
@@ -135,15 +144,28 @@ export function telaBalanca(corpo, perfil = {}) {
     }
   };
 
-  corpo.querySelectorAll('.filtro button').forEach((b) => {
-    b.onclick = () => {
-      filtro = b.dataset.f;
-      corpo.querySelectorAll('.filtro button').forEach((x) => x.classList.toggle('ativa', x === b));
-      $('#dia').hidden = filtro !== 'historico';
-      carregar();
-    };
+  // Visão: aba (aguardando | histórico) + status do histórico. Os cards escolhem as duas de uma vez.
+  function mostrar(novaAba, novoStatus = '', hoje = false) {
+    filtro = novaAba; statusH = novoStatus;
+    if (hoje) $('#de').value = $('#ate').value = hojeISO();
+    corpo.querySelectorAll('nav.filtro:not(#sub) button').forEach((x) => x.classList.toggle('ativa', x.dataset.f === filtro));
+    corpo.querySelectorAll('#sub button').forEach((x) => x.classList.toggle('ativa', x.dataset.s === statusH));
+    corpo.querySelector('.periodo').hidden = $('#sub').hidden = filtro !== 'historico';
+    const card = filtro === 'pendente' ? 'pendente' : (statusH && $('#de').value === hojeISO() && $('#ate').value === hojeISO() ? statusH : '');
+    corpo.querySelectorAll('.ind').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.c === card)));
+    carregar();
+  }
+  corpo.querySelectorAll('nav.filtro:not(#sub) button').forEach((b) => { b.onclick = () => mostrar(b.dataset.f); });
+  corpo.querySelectorAll('#sub button').forEach((b) => { b.onclick = () => mostrar('historico', b.dataset.s); });
+  corpo.querySelectorAll('.ind').forEach((b) => {
+    b.onclick = () => (b.dataset.c === 'pendente' ? mostrar('pendente') : mostrar('historico', b.dataset.c, true));
   });
-  $('#dia').onchange = carregar;
+  const dataMudou = () => {
+    const de = $('#de'); const ate = $('#ate');
+    if (de.value && ate.value && de.value > ate.value) (document.activeElement === de ? ate : de).value = document.activeElement.value;
+    mostrar('historico', statusH);
+  };
+  $('#de').onchange = $('#ate').onchange = dataMudou;
   $('#busca').oninput = desenhar;
 
   async function carregar() {
@@ -160,10 +182,15 @@ export function telaBalanca(corpo, perfil = {}) {
       if (filtro === 'pendente') {
         registros = pend;
       } else {
-        const dia = $('#dia').value || hojeISO();
-        const ini = inicioDoDia(dia);
-        const fim = new Date(new Date(ini).getTime() + 86400000).toISOString();
-        registros = await api.listar({ desde: ini, ate: fim });
+        const de = $('#de').value || hojeISO();
+        const ini = inicioDoDia(de);
+        const fim = new Date(new Date(inicioDoDia($('#ate').value || de)).getTime() + 86400000).toISOString();
+        if (statusH) { // saída/cancelamento dentro do período, mesmo cadastrado antes
+          const campo = statusH === 'liberado' ? 'saida_em' : 'cancelado_em';
+          registros = (await api.finalizadosDesde(ini)).filter((x) => x.status === statusH && x[campo] >= ini && x[campo] < fim);
+        } else {
+          registros = await api.listar({ desde: ini, ate: fim });
+        }
       }
       desenhar();
     } catch (e) {
@@ -178,7 +205,7 @@ export function telaBalanca(corpo, perfil = {}) {
       : registros;
     if (!lista.length) {
       $('#linhas').innerHTML = `<tr><td colspan="7" class="vazio">${
-        filtro === 'pendente' ? 'Nenhum veículo aguardando saída.' : 'Nenhum registro neste dia.'}</td></tr>`;
+        filtro === 'pendente' ? 'Nenhum veículo aguardando saída.' : 'Nenhum registro neste período.'}</td></tr>`;
       return;
     }
     $('#linhas').innerHTML = lista.map((s) => {
